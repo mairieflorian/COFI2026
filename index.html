@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suivi de Clôture Comptable — Agence Comptable & EPLE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .matrix-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .matrix-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .matrix-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 p-2 rounded-xl shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Clôture Comptable EPLE</h1>
+          <p class="text-xs text-slate-300">Suivi partagé — Agence comptable &amp; Établissements rattachés</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Cloud Sync Status Badge -->
+        <div id="sync-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">Chargement...</span>
+        </div>
+
+        <!-- Refresh Button -->
+        <button id="btn-refresh-cloud" title="Actualiser les données en ligne" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden md:inline">Actualiser</span>
+        </button>
+
+        <!-- Mode Badge & Auth Button -->
+        <button id="btn-auth-toggle" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="auth-btn-text">Accès Agence (Édition)</span>
+        </button>
+
+        <!-- Actions Config Button (Admin only) -->
+        <button id="btn-open-actions" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+          Points de contrôle
+        </button>
+
+        <!-- Config Button (Admin only) -->
+        <button id="btn-open-config" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Établissements (<span id="header-etab-count">7</span>)
+        </button>
+
+        <!-- Export CSV Button -->
+        <button id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export Excel (CSV)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Read-Only Banner -->
+    <div id="readonly-banner" class="bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span><strong>Mode Consultation (Lecture seule)</strong> — Les données affichées sont synchronisées en ligne. Les modifications sont réservées à l'agence comptable.</span>
+      </div>
+      <span id="snapshot-date-badge" class="text-xs font-semibold text-blue-700 shrink-0"></span>
+    </div>
+
+    <!-- Admin Banner -->
+    <div id="admin-banner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span><strong>Mode Édition Agence actif</strong> — Chaque modification est enregistrée automatiquement en ligne et visible immédiatement par tous les établissements.</span>
+      </div>
+    </div>
+
+    <!-- Storage Warning Banner (shown only if Vercel KV / Upstash is not yet linked) -->
+    <div id="storage-warning-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 text-xs sm:text-sm">
+      <strong>Configuration serveur requise :</strong> L'API serveur est prête, mais la base <strong>Upstash Redis</strong> n'est pas encore reliée dans votre projet Vercel (onglet <em>Storage &gt; Create Database &gt; Upstash</em>). En attendant, vos saisies sont conservées localement sur ce navigateur.
+    </div>
+
+    <!-- KPIs & Global Progress -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Établissements</span>
+          <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-etab-total" class="text-2xl font-bold text-slate-900">7</span>
+          <span id="kpi-etab-detail" class="text-xs text-slate-500">4 collèges, 3 lycées</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avancement global</span>
+          <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-global-pct" class="text-2xl font-bold text-emerald-600">0%</span>
+          <span id="kpi-global-count" class="text-xs text-slate-500">0 / 0 tâches</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="kpi-global-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Opérations restantes</span>
+          <span class="p-1.5 bg-amber-50 text-amber-600 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-remaining" class="text-2xl font-bold text-slate-900">0</span>
+          <span class="text-xs text-slate-500">à faire ou en cours</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Points bloqués</span>
+          <span class="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-blocked" class="text-2xl font-bold text-rose-600">0</span>
+          <span class="text-xs text-slate-500">nécessitant attention</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Per-Establishment Progress Cards -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Avancement par établissement</h2>
+        <span class="text-xs text-slate-500">Calculé hors opérations N/A</span>
+      </div>
+      <div id="etab-progress-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <label for="filter-period" class="block text-xs font-medium text-slate-500 mb-1">Période</label>
+          <select id="filter-period" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Toutes les périodes</option>
+            <option value="Novembre / Décembre">Novembre / Décembre</option>
+            <option value="Janvier">Janvier</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-resp" class="block text-xs font-medium text-slate-500 mb-1">Responsable</label>
+          <select id="filter-resp" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Tous les responsables</option>
+            <option value="Gestion">Gestion / Établissement</option>
+            <option value="Agence comptable">Agence comptable</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-etab" class="block text-xs font-medium text-slate-500 mb-1">Établissement</label>
+          <select id="filter-etab" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Tous les établissements</option>
+          </select>
+        </div>
+
+        <div class="flex-1 min-w-[200px]">
+          <label for="filter-search" class="block text-xs font-medium text-slate-500 mb-1">Rechercher une opération</label>
+          <input id="filter-search" type="text" placeholder="Ex: stocks, bourses, EJ..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium border border-slate-200">À faire</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-medium border border-amber-200">En cours</span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-medium border border-rose-200">Bloqué</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-medium border border-emerald-200">Fait</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-500 font-medium">N/A</span>
+      </div>
+    </section>
+
+    <!-- Operations Tracking Matrix -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto matrix-scroll">
+        <table class="w-full text-left border-collapse">
+          <thead id="matrix-thead" class="bg-slate-100 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+            <!-- Populated dynamically -->
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-200 text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="hidden p-8 text-center text-slate-500 text-sm">
+        Aucune opération ne correspond à vos critères de filtrage.
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Outil de suivi de clôture comptable — EPLE &amp; Agence Comptable</span>
+      <span id="storage-source-display" class="font-mono text-[11px] bg-slate-100 px-2 py-1 rounded">Source : serveur Vercel</span>
+    </div>
+  </footer>
+
+  <!-- Modal: Cell Detail (Status, Comment, Date) -->
+  <div id="modal-cell" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-cell-etab" class="text-xs font-semibold uppercase tracking-wider text-blue-600">Établissement</span>
+          <h3 id="modal-cell-op" class="text-base font-bold text-slate-900 mt-0.5">Intitulé de l'opération</h3>
+        </div>
+        <button id="btn-close-cell-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-2">Statut de l'opération</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="modal-status-buttons">
+          <button type="button" data-status="À faire" class="status-opt px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">À faire</button>
+          <button type="button" data-status="En cours" class="status-opt px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">En cours</button>
+          <button type="button" data-status="Bloqué" class="status-opt px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">Bloqué</button>
+          <button type="button" data-status="Fait" class="status-opt px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">Fait</button>
+          <button type="button" data-status="N/A" class="status-opt px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer">N/A</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="modal-cell-date" class="block text-xs font-semibold text-slate-600 mb-1">Date de réalisation (optionnel)</label>
+        <input id="modal-cell-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div>
+        <label for="modal-cell-comment" class="block text-xs font-semibold text-slate-600 mb-1">Commentaire / Observation</label>
+        <textarea id="modal-cell-comment" rows="3" placeholder="Ex: Facture en attente du fournisseur, relance effectuée..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-cell" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Annuler</button>
+        <button id="btn-save-cell" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Accès Agence (Mot de passe) -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Accès réservé</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-0.5">Connexion Agence Comptable</h3>
+        </div>
+        <button id="btn-close-auth" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Saisissez le mot de passe de l'agence comptable pour déverrouiller les modifications en ligne.</p>
+      <div class="space-y-3">
+        <div>
+          <label for="auth-password-input" class="block text-xs font-semibold text-slate-600 mb-1">Mot de passe Agence</label>
+          <input id="auth-password-input" type="password" autocomplete="current-password" placeholder="Saisir le mot de passe..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="auth-error-msg" class="hidden text-xs text-rose-600 font-medium"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-auth" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Annuler</button>
+        <button id="btn-submit-auth" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">Déverrouiller</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Paramétrage des Points de contrôle -->
+  <div id="modal-actions" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Paramétrage des points de contrôle</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Ajoutez, modifiez ou supprimez des opérations et ajustez le responsable.</p>
+        </div>
+        <button id="btn-close-actions" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Liste des opérations (<span id="actions-count-label">30</span>)</span>
+          <button id="btn-add-action" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Ajouter un point de contrôle
+          </button>
+        </div>
+
+        <div id="config-actions-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-slate-200 flex items-center justify-between gap-3 bg-slate-50 rounded-b-2xl">
+        <span class="text-xs text-slate-500">Les modifications sont publiées automatiquement en ligne dès l'enregistrement.</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-actions" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition cursor-pointer">Annuler</button>
+          <button id="btn-save-actions" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Calibration / Configuration des Établissements -->
+  <div id="modal-config" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Calibration des établissements rattachés</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Définissez le nombre d'établissements, leur typologie et la nature de leurs stocks.</p>
+        </div>
+        <button id="btn-close-config" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800">
+          <span><strong>Logique métier :</strong> Si un établissement est configuré avec « Pas de stocks », les opérations liées aux stocks passent automatiquement en <strong>N/A</strong>.</span>
+          <button id="btn-add-etab" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Ajouter un établissement
+          </button>
+        </div>
+
+        <div id="config-etab-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-slate-200 flex items-center justify-between gap-3 bg-slate-50 rounded-b-2xl">
+        <span class="text-xs text-slate-500">Les modifications sont publiées automatiquement en ligne dès l'enregistrement.</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-config" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition cursor-pointer">Annuler</button>
+          <button id="btn-save-config" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">Appliquer et enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
+    <span id="toast-msg">Enregistré</span>
+  </div>
+
+  <!-- Application Logic (Connectée à /api/state sur Vercel) -->
+  <script>
+    const ADMIN_PASSWORD_HASH = "2febc439212dd689b43e2987add2286bcd533e94d7d3dba3aa5433584f5cc550";
+    const LOCAL_BACKUP_KEY = "cloture_eple_backup_v3";
+
+    async function sha256(text) {
+      const msgBuffer = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // =========================================================================
+    // 1. DONNÉES MÉTIER PAR DÉFAUT
+    // =========================================================================
+    const DEFAULT_OPERATIONS = [
+      { id: "op_01", period: "Novembre / Décembre", resp: "Gestion", title: "Arrêt des commandes mi-novembre", stockRelated: false },
+      { id: "op_02", period: "Novembre / Décembre", resp: "Gestion", title: "Réclamer les factures non parvenues", stockRelated: false },
+      { id: "op_03", period: "Novembre / Décembre", resp: "Gestion", title: "Suppression des EJ et TR inutiles ou en doublon", stockRelated: false },
+      { id: "op_04", period: "Novembre / Décembre", resp: "Gestion", title: "Traiter les dépenses des régies de voyage et d’avance", stockRelated: false },
+      { id: "op_05", period: "Novembre / Décembre", resp: "Gestion", title: "Apurer les DAO en cours, les commissions bancaires...", stockRelated: false },
+      { id: "op_06", period: "Novembre / Décembre", resp: "Gestion", title: "Traiter les frais de déplacements des personnels", stockRelated: false },
+      { id: "op_07", period: "Novembre / Décembre", resp: "Gestion", title: "Traiter les ANV et les fonds sociaux avant mi-décembre", stockRelated: false },
+      { id: "op_08", period: "Novembre / Décembre", resp: "Gestion", title: "Effectuer la dernière reconstitution vers le 10/12 et prendre les TR et DRR", stockRelated: false },
+      { id: "op_09", period: "Novembre / Décembre", resp: "Gestion", title: "Traiter les opérations liées aux voyages sur 2 exercices", stockRelated: false },
+      { id: "op_10", period: "Novembre / Décembre", resp: "Gestion", title: "Solder les « régies » de recette avant les congés et décaisser", stockRelated: false },
+      { id: "op_11", period: "Novembre / Décembre", resp: "Gestion", title: "Arrêt des télépaiements du 20/12 au 2/01 N+1", stockRelated: false },
+      { id: "op_12", period: "Novembre / Décembre", resp: "Gestion", title: "Arrêter les stocks le dernier jour de fonctionnement", stockRelated: true },
+
+      { id: "op_13", period: "Novembre / Décembre", resp: "Agence comptable", title: "Vérifier, le cas échéant, la saisie des bilans d’entrée et les affectations de résultat", stockRelated: false },
+      { id: "op_14", period: "Novembre / Décembre", resp: "Agence comptable", title: "Ouvrir les journaux de l’année N+1", stockRelated: false },
+      { id: "op_15", period: "Novembre / Décembre", resp: "Agence comptable", title: "Vérifier qu’il ne reste pas d’écriture à l’état créé", stockRelated: false },
+      { id: "op_16", period: "Novembre / Décembre", resp: "Agence comptable", title: "Traiter les bourses et les trop-perçus (demandes de versement)", stockRelated: false },
+      { id: "op_17", period: "Novembre / Décembre", resp: "Agence comptable", title: "Relancer les créances et prestations impayées. Objectif avis avant poursuite au 31/12", stockRelated: false },
+
+      { id: "op_18", period: "Janvier", resp: "Gestion", title: "Traiter les dernières DAO, la rémunération des AED de décembre", stockRelated: false },
+      { id: "op_19", period: "Janvier", resp: "Gestion", title: "DBM 22 du SRH selon besoin, écritures de stock", stockRelated: true },
+      { id: "op_20", period: "Janvier", resp: "Gestion", title: "Gérer les EJ selon les cas de traitement : EJ / service fait / facture", stockRelated: false },
+      { id: "op_21", period: "Janvier", resp: "Gestion", title: "Effectuer les reversements (cités scolaires, autres EPLE)", stockRelated: false },
+      { id: "op_22", period: "Janvier", resp: "Gestion", title: "Traiter les avantages en nature début janvier et prendre les TR", stockRelated: false },
+      { id: "op_23", period: "Janvier", resp: "Gestion", title: "Saisie des derniers TR ou DRR (adéquation balance)", stockRelated: false },
+      { id: "op_24", period: "Janvier", resp: "Gestion", title: "Vérifier les immobilisations (cf diaporama) et générer les amortissements", stockRelated: false },
+      { id: "op_25", period: "Janvier", resp: "Gestion", title: "Effectuer, en simulation, les traitements de clôture dépense et recette pour recenser les anomalies bloquantes", stockRelated: false },
+
+      { id: "op_26", period: "Janvier", resp: "Agence comptable", title: "Traiter les derniers relevés Trésor", stockRelated: false },
+      { id: "op_27", period: "Janvier", resp: "Agence comptable", title: "Effectuer les lettrages et rapprochement. Solder le compte des bourses", stockRelated: false },
+      { id: "op_28", period: "Janvier", resp: "Agence comptable", title: "Nouveau contrôle des écritures à l’état créé", stockRelated: false },
+      { id: "op_29", period: "Janvier", resp: "Agence comptable", title: "Vérifier les développements de solde et la balance", stockRelated: false },
+      { id: "op_30", period: "Janvier", resp: "Agence comptable", title: "Saisie des écritures de valeur inactives et vérification balance", stockRelated: false }
+    ];
+
+    const STOCK_TYPES = ["Pas de stocks", "Denrées", "Fuel", "Bois", "Matière d'œuvre"];
+
+    const DEFAULT_ESTABLISHMENTS = [
+      { id: "etab_1", name: "Collège Jean Moulin", type: "Collège", stocks: ["Denrées"], lastUpdated: "" },
+      { id: "etab_2", name: "Collège Victor Hugo", type: "Collège", stocks: ["Denrées", "Fuel"], lastUpdated: "" },
+      { id: "etab_3", name: "Collège Marie Curie", type: "Collège", stocks: ["Pas de stocks"], lastUpdated: "" },
+      { id: "etab_4", name: "Collège Jules Verne", type: "Collège", stocks: ["Denrées", "Bois"], lastUpdated: "" },
+      { id: "etab_5", name: "Lycée Polyvalent Pasteur", type: "Lycée", stocks: ["Denrées", "Matière d'œuvre"], lastUpdated: "" },
+      { id: "etab_6", name: "Lycée Général & Tech. Ronsard", type: "Lycée", stocks: ["Denrées", "Fuel", "Matière d'œuvre"], lastUpdated: "" },
+      { id: "etab_7", name: "Lycée Professionnel Eiffel", type: "Lycée", stocks: ["Matière d'œuvre", "Bois"], lastUpdated: "" }
+    ];
+
+    // =========================================================================
+    // 2. ÉTAT GLOBAL & SYNCHRONISATION SERVEUR (/api/state)
+    // =========================================================================
+    let appState = {
+      establishments: JSON.parse(JSON.stringify(DEFAULT_ESTABLISHMENTS)),
+      operations: JSON.parse(JSON.stringify(DEFAULT_OPERATIONS)),
+      cells: {},
+      publishedAt: null
+    };
+
+    let isAdminMode = false;
+    let adminPasswordSession = "";
+    let isCloudConfigured = false;
+    let activeCellContext = null;
+    let draftEstablishments = [];
+    let draftOperations = [];
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      label.textContent = text;
+      if (mode === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      } else if (mode === "loading") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      } else if (mode === "warn") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+      }
+    }
+
+    async function loadStateFromCloud(silent = false) {
+      const sourceDisplay = document.getElementById("storage-source-display");
+      const warnBanner = document.getElementById("storage-warning-banner");
+      const refreshIcon = document.getElementById("refresh-icon");
+
+      if (!silent) setSyncStatus("loading", "Synchronisation...");
+      refreshIcon.classList.add("animate-spin");
+
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.status === 503) {
+          // Upstash pas encore connecté sur Vercel -> repli local
+          isCloudConfigured = false;
+          warnBanner.classList.remove("hidden");
+          loadLocalFallback();
+          setSyncStatus("warn", "Mode local (en attente KV)");
+          sourceDisplay.textContent = "Source : navigateur local (base Vercel non liée)";
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const payload = await res.json();
+        isCloudConfigured = true;
+        warnBanner.classList.add("hidden");
+
+        if (payload.state && Array.isArray(payload.state.establishments)) {
+          appState = payload.state;
+          localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+        } else {
+          // Première ouverture : charger local ou défaut
+          loadLocalFallback();
+        }
+
+        applyStockBusinessLogic();
+        renderAll();
+        setSyncStatus("ok", "En ligne (à jour)");
+        sourceDisplay.textContent = "Source : serveur Vercel (synchronisé)";
+        if (silent) showToast("Données actualisées");
+      } catch (err) {
+        console.warn("API /api/state inaccessible :", err);
+        isCloudConfigured = false;
+        loadLocalFallback();
+        applyStockBusinessLogic();
+        renderAll();
+        setSyncStatus("warn", "Mode local");
+        sourceDisplay.textContent = "Source : sauvegarde locale";
+      } finally {
+        refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const saved = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.establishments)) {
+            appState = parsed;
+          }
+        }
+      } catch {}
+    }
+
+    async function saveStateToCloud() {
+      appState.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+      } catch {}
+
+      if (!isAdminMode || !adminPasswordSession) return;
+
+      setSyncStatus("loading", "Enregistrement...");
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: adminPasswordSession,
+            state: appState
+          })
+        });
+
+        if (res.status === 503) {
+          setSyncStatus("warn", "Enregistré en local");
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Erreur serveur");
+        }
+
+        if (data.publishedAt) {
+          appState.publishedAt = data.publishedAt;
+        }
+        isCloudConfigured = true;
+        setSyncStatus("ok", "Publié en ligne");
+        renderAll();
+      } catch (err) {
+        console.error("Erreur sauvegarde cloud :", err);
+        setSyncStatus("error", "Erreur d'envoi");
+        showToast(err.message || "Erreur lors de la synchronisation en ligne", true);
+      }
+    }
+
+    // =========================================================================
+    // 3. LOGIQUE MÉTIER (STOCKS & STATUTS)
+    // =========================================================================
+    function hasNoStocks(etab) {
+      return !etab.stocks || etab.stocks.length === 0 || etab.stocks.includes("Pas de stocks");
+    }
+
+    function applyStockBusinessLogic() {
+      appState.operations.forEach((op) => {
+        if (!appState.cells[op.id]) appState.cells[op.id] = {};
+        appState.establishments.forEach((etab) => {
+          const existing = appState.cells[op.id][etab.id];
+          if (op.stockRelated && hasNoStocks(etab)) {
+            if (!existing || !existing.manualOverride) {
+              appState.cells[op.id][etab.id] = {
+                status: "N/A",
+                comment: existing?.comment || "Sans objet (établissement sans stocks)",
+                date: existing?.date || "",
+                manualOverride: false
+              };
+            }
+          } else {
+            if (!existing) {
+              appState.cells[op.id][etab.id] = {
+                status: "À faire",
+                comment: "",
+                date: "",
+                manualOverride: false
+              };
+            } else if (op.stockRelated && !hasNoStocks(etab) && existing.status === "N/A" && !existing.manualOverride) {
+              appState.cells[op.id][etab.id].status = "À faire";
+              if (appState.cells[op.id][etab.id].comment === "Sans objet (établissement sans stocks)") {
+                appState.cells[op.id][etab.id].comment = "";
+              }
+            }
+          }
+        });
+      });
+    }
+
+    function getCell(opId, etabId) {
+      return appState.cells?.[opId]?.[etabId] || { status: "À faire", comment: "", date: "", manualOverride: false };
+    }
+
+    // =========================================================================
+    // 4. RENDU DE L'INTERFACE
+    // =========================================================================
+    function renderAll() {
+      updateAuthUI();
+      renderEstablishmentFilter();
+      renderKPIsAndProgress();
+      renderMatrix();
+    }
+
+    function updateAuthUI() {
+      const btnAuth = document.getElementById("btn-auth-toggle");
+      const btnAuthText = document.getElementById("auth-btn-text");
+      const btnActions = document.getElementById("btn-open-actions");
+      const btnConfig = document.getElementById("btn-open-config");
+      const readonlyBanner = document.getElementById("readonly-banner");
+      const adminBanner = document.getElementById("admin-banner");
+      const snapshotBadge = document.getElementById("snapshot-date-badge");
+
+      if (appState.publishedAt) {
+        snapshotBadge.textContent = "Dernière mise à jour en ligne : " + formatShortDate(appState.publishedAt);
+      } else {
+        snapshotBadge.textContent = "";
+      }
+
+      if (isAdminMode) {
+        btnAuth.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition cursor-pointer";
+        btnAuthText.textContent = "Verrouiller (Lecture seule)";
+        btnActions.classList.remove("hidden");
+        btnConfig.classList.remove("hidden");
+        readonlyBanner.classList.add("hidden");
+        adminBanner.classList.remove("hidden");
+      } else {
+        btnAuth.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer";
+        btnAuthText.textContent = "Accès Agence (Édition)";
+        btnActions.classList.add("hidden");
+        btnConfig.classList.add("hidden");
+        readonlyBanner.classList.remove("hidden");
+        adminBanner.classList.add("hidden");
+      }
+    }
+
+    function formatShortDate(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    function formatLastUpdated(isoStr) {
+      if (!isoStr) return "Aucune mise à jour";
+      const formatted = formatShortDate(isoStr);
+      return formatted ? "MàJ : " + formatted : "Aucune mise à jour";
+    }
+
+    function renderEstablishmentFilter() {
+      const select = document.getElementById("filter-etab");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="ALL">Tous les établissements</option>`;
+      appState.establishments.forEach((etab) => {
+        const opt = document.createElement("option");
+        opt.value = etab.id;
+        opt.textContent = `${etab.name} (${etab.type})`;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some((o) => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderKPIsAndProgress() {
+      const etabs = appState.establishments;
+      document.getElementById("header-etab-count").textContent = etabs.length;
+      document.getElementById("kpi-etab-total").textContent = etabs.length;
+
+      const colleges = etabs.filter((e) => e.type === "Collège").length;
+      const lycees = etabs.filter((e) => e.type === "Lycée").length;
+      document.getElementById("kpi-etab-detail").textContent = `${colleges} collège${colleges > 1 ? "s" : ""}, ${lycees} lycée${lycees > 1 ? "s" : ""}`;
+
+      let totalApplicable = 0;
+      let totalDone = 0;
+      let totalRemaining = 0;
+      let totalBlocked = 0;
+
+      const etabStats = {};
+      etabs.forEach((e) => {
+        etabStats[e.id] = { applicable: 0, done: 0, blocked: 0 };
+      });
+
+      appState.operations.forEach((op) => {
+        etabs.forEach((e) => {
+          const cell = getCell(op.id, e.id);
+          if (cell.status !== "N/A") {
+            totalApplicable++;
+            etabStats[e.id].applicable++;
+            if (cell.status === "Fait") {
+              totalDone++;
+              etabStats[e.id].done++;
+            } else {
+              totalRemaining++;
+              if (cell.status === "Bloqué") {
+                totalBlocked++;
+                etabStats[e.id].blocked++;
+              }
+            }
+          }
+        });
+      });
+
+      const globalPct = totalApplicable > 0 ? Math.round((totalDone / totalApplicable) * 100) : 0;
+      document.getElementById("kpi-global-pct").textContent = `${globalPct}%`;
+      document.getElementById("kpi-global-count").textContent = `${totalDone} / ${totalApplicable} tâches`;
+      document.getElementById("kpi-global-bar").style.width = `${globalPct}%`;
+      document.getElementById("kpi-remaining").textContent = totalRemaining;
+      document.getElementById("kpi-blocked").textContent = totalBlocked;
+
+      const grid = document.getElementById("etab-progress-grid");
+      grid.innerHTML = "";
+      etabs.forEach((e) => {
+        const st = etabStats[e.id];
+        const pct = st.applicable > 0 ? Math.round((st.done / st.applicable) * 100) : 0;
+        const typeBadge = e.type === "Lycée"
+          ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+          : "bg-sky-50 text-sky-700 border-sky-200";
+        const stockLabel = hasNoStocks(e) ? "Sans stocks" : e.stocks.join(", ");
+
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-2";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-slate-900 truncate" title="${escapeHtml(e.name)}">${escapeHtml(e.name)}</div>
+              <div class="text-[11px] text-slate-500 truncate" title="${escapeHtml(stockLabel)}">${escapeHtml(stockLabel)}</div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 text-[10px] font-semibold rounded-md border ${typeBadge}">${e.type}</span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-slate-700">${pct}%</span>
+              <span class="text-slate-500">${st.done}/${st.applicable}${st.blocked > 0 ? ` · <span class="text-rose-600 font-semibold">${st.blocked} bloqué${st.blocked > 1 ? "s" : ""}</span>` : ""}</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1.5 truncate" title="${formatLastUpdated(e.lastUpdated)}">${formatLastUpdated(e.lastUpdated)}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case "Fait":
+          return "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200";
+        case "En cours":
+          return "bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200";
+        case "Bloqué":
+          return "bg-rose-100 text-rose-800 border-rose-300 hover:bg-rose-200";
+        case "N/A":
+          return "bg-slate-200 text-slate-500 border-slate-300 hover:bg-slate-300";
+        default:
+          return "bg-white text-slate-600 border-slate-300 hover:bg-slate-100";
+      }
+    }
+
+    function renderMatrix() {
+      const periodFilter = document.getElementById("filter-period").value;
+      const respFilter = document.getElementById("filter-resp").value;
+      const etabFilter = document.getElementById("filter-etab").value;
+      const searchFilter = document.getElementById("filter-search").value.trim().toLowerCase();
+
+      const visibleEtabs = etabFilter === "ALL"
+        ? appState.establishments
+        : appState.establishments.filter((e) => e.id === etabFilter);
+
+      const visibleOps = appState.operations.filter((op) => {
+        if (periodFilter !== "ALL" && op.period !== periodFilter) return false;
+        if (respFilter !== "ALL" && op.resp !== respFilter) return false;
+        if (searchFilter && !op.title.toLowerCase().includes(searchFilter)) return false;
+        return true;
+      });
+
+      const thead = document.getElementById("matrix-thead");
+      const tbody = document.getElementById("matrix-tbody");
+      const emptyState = document.getElementById("empty-state");
+
+      let headHtml = `<tr>
+        <th class="py-3 px-4 min-w-[280px] sticky left-0 bg-slate-100 z-10 border-r border-slate-200">Opération</th>
+        <th class="py-3 px-3 whitespace-nowrap">Période</th>
+        <th class="py-3 px-3 whitespace-nowrap">Responsable</th>`;
+      visibleEtabs.forEach((e) => {
+        headHtml += `<th class="py-3 px-3 text-center min-w-[125px]">
+          <div class="font-bold text-slate-800 truncate max-w-[140px] mx-auto" title="${escapeHtml(e.name)}">${escapeHtml(e.name)}</div>
+          <div class="text-[10px] font-normal text-slate-500">${e.type}</div>
+        </th>`;
+      });
+      headHtml += `</tr>`;
+      thead.innerHTML = headHtml;
+
+      tbody.innerHTML = "";
+      if (visibleOps.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      visibleOps.forEach((op) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+
+        const periodBadge = op.period === "Janvier"
+          ? "bg-purple-50 text-purple-700 border-purple-200"
+          : "bg-blue-50 text-blue-700 border-blue-200";
+        const respBadge = op.resp === "Agence comptable"
+          ? "bg-slate-800 text-white"
+          : "bg-teal-50 text-teal-800 border border-teal-200";
+
+        let rowHtml = `
+          <td class="py-3 px-4 font-medium text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">
+            <div class="flex items-start gap-2">
+              <span>${escapeHtml(op.title)}</span>
+              ${op.stockRelated ? `<span class="shrink-0 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded" title="Opération liée aux stocks">Stocks</span>` : ""}
+            </div>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-1 rounded-lg text-xs font-medium border ${periodBadge}">${op.period}</span>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">
+            <span class="px-2 py-1 rounded-lg text-xs font-medium ${respBadge}">${op.resp}</span>
+          </td>
+        `;
+
+        visibleEtabs.forEach((e) => {
+          const cell = getCell(op.id, e.id);
+          const btnClass = getStatusBadgeClasses(cell.status);
+          const hasNote = (cell.comment && cell.comment.trim() !== "") || cell.date;
+          const cursorClass = isAdminMode ? "cursor-pointer" : "cursor-default opacity-90";
+          rowHtml += `
+            <td class="py-2.5 px-2 text-center">
+              <button
+                type="button"
+                data-op="${op.id}"
+                data-etab="${e.id}"
+                class="cell-btn inline-flex items-center justify-center gap-1.5 w-full max-w-[115px] px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${cursorClass} ${btnClass}"
+                title="${hasNote ? escapeHtml((cell.date ? cell.date + ' — ' : '') + (cell.comment || '')) : (isAdminMode ? 'Cliquer pour modifier' : 'Mode lecture seule')}"
+              >
+                <span>${cell.status}</span>
+                ${hasNote ? `<svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>` : ""}
+              </button>
+            </td>
+          `;
+        });
+
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".cell-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isAdminMode) {
+            const cell = getCell(btn.dataset.op, btn.dataset.etab);
+            if (cell.comment || cell.date) {
+              showToast((cell.date ? cell.date + " : " : "") + (cell.comment || "Aucun commentaire"));
+            } else {
+              showToast("Mode lecture seule — Déverrouillez l'accès Agence pour modifier");
+            }
+            return;
+          }
+          openCellModal(btn.dataset.op, btn.dataset.etab);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. MODALE DE CELLULE (STATUT, DATE, COMMENTAIRE)
+    // =========================================================================
+    let selectedModalStatus = "À faire";
+
+    function openCellModal(opId, etabId) {
+      const op = appState.operations.find((o) => o.id === opId);
+      const etab = appState.establishments.find((e) => e.id === etabId);
+      if (!op || !etab) return;
+
+      activeCellContext = { opId, etabId };
+      const cell = getCell(opId, etabId);
+      selectedModalStatus = cell.status || "À faire";
+
+      document.getElementById("modal-cell-etab").textContent = `${etab.name} (${etab.type})`;
+      document.getElementById("modal-cell-op").textContent = op.title;
+      document.getElementById("modal-cell-date").value = cell.date || "";
+      document.getElementById("modal-cell-comment").value = cell.comment || "";
+
+      highlightModalStatusButtons();
+
+      const modal = document.getElementById("modal-cell");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCellModal() {
+      activeCellContext = null;
+      const modal = document.getElementById("modal-cell");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function highlightModalStatusButtons() {
+      document.querySelectorAll(".status-opt").forEach((btn) => {
+        const st = btn.dataset.status;
+        const base = getStatusBadgeClasses(st);
+        if (st === selectedModalStatus) {
+          btn.className = `status-opt px-3 py-2 rounded-xl text-xs font-bold border-2 ring-2 ring-blue-500 transition cursor-pointer ${base}`;
+        } else {
+          btn.className = `status-opt px-3 py-2 rounded-xl text-xs font-medium border opacity-75 hover:opacity-100 transition cursor-pointer ${base}`;
+        }
+      });
+    }
+
+    document.querySelectorAll(".status-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedModalStatus = btn.dataset.status;
+        highlightModalStatusButtons();
+      });
+    });
+
+    document.getElementById("btn-close-cell-modal").addEventListener("click", closeCellModal);
+    document.getElementById("btn-cancel-cell").addEventListener("click", closeCellModal);
+
+    document.getElementById("btn-save-cell").addEventListener("click", async () => {
+      if (!activeCellContext || !isAdminMode) return;
+      const { opId, etabId } = activeCellContext;
+      const dateVal = document.getElementById("modal-cell-date").value;
+      const commentVal = document.getElementById("modal-cell-comment").value.trim();
+
+      if (!appState.cells[opId]) appState.cells[opId] = {};
+      appState.cells[opId][etabId] = {
+        status: selectedModalStatus,
+        date: dateVal,
+        comment: commentVal,
+        manualOverride: true
+      };
+
+      const etabObj = appState.establishments.find((e) => e.id === etabId);
+      if (etabObj) {
+        etabObj.lastUpdated = new Date().toISOString();
+      }
+
+      closeCellModal();
+      renderAll();
+      await saveStateToCloud();
+      showToast("Statut enregistré et publié en ligne");
+    });
+
+    // =========================================================================
+    // 6. AUTHENTIFICATION PAR MOT DE PASSE AGENCE COMPTABLE
+    // =========================================================================
+    function openAuthModal() {
+      document.getElementById("auth-password-input").value = "";
+      document.getElementById("auth-error-msg").classList.add("hidden");
+      const modal = document.getElementById("modal-auth");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("auth-password-input").focus(), 50);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("modal-auth");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function submitAuth() {
+      const password = document.getElementById("auth-password-input").value;
+      const errEl = document.getElementById("auth-error-msg");
+      const btnSubmit = document.getElementById("btn-submit-auth");
+
+      if (!password) {
+        errEl.textContent = "Veuillez saisir le mot de passe.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Vérification...";
+
+      try {
+        const hashed = await sha256(password);
+        if (hashed !== ADMIN_PASSWORD_HASH) {
+          errEl.textContent = "Mot de passe incorrect.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        // Vérification également côté serveur si l'API est active
+        try {
+          const res = await fetch("/api/state", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password, verifyOnly: true })
+          });
+          if (res.status === 401) {
+            errEl.textContent = "Mot de passe refusé par le serveur.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+        } catch {}
+
+        isAdminMode = true;
+        adminPasswordSession = password;
+        closeAuthModal();
+        renderAll();
+        showToast("Mode Édition Agence activé");
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Déverrouiller";
+      }
+    }
+
+    document.getElementById("btn-auth-toggle").addEventListener("click", () => {
+      if (isAdminMode) {
+        isAdminMode = false;
+        adminPasswordSession = "";
+        renderAll();
+        showToast("Verrouillé — Mode Lecture seule activé");
+      } else {
+        openAuthModal();
+      }
+    });
+
+    document.getElementById("btn-close-auth").addEventListener("click", closeAuthModal);
+    document.getElementById("btn-cancel-auth").addEventListener("click", closeAuthModal);
+    document.getElementById("btn-submit-auth").addEventListener("click", submitAuth);
+    document.getElementById("auth-password-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitAuth();
+    });
+
+    document.getElementById("btn-refresh-cloud").addEventListener("click", () => {
+      loadStateFromCloud(true);
+    });
+
+    // =========================================================================
+    // 7. PARAMÉTRAGE DES POINTS DE CONTRÔLE
+    // =========================================================================
+    function openActionsModal() {
+      if (!isAdminMode) return;
+      draftOperations = JSON.parse(JSON.stringify(appState.operations));
+      renderActionsConfigList();
+      const modal = document.getElementById("modal-actions");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeActionsModal() {
+      const modal = document.getElementById("modal-actions");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderActionsConfigList() {
+      const container = document.getElementById("config-actions-list");
+      document.getElementById("actions-count-label").textContent = draftOperations.length;
+      container.innerHTML = "";
+
+      draftOperations.forEach((op, index) => {
+        const row = document.createElement("div");
+        row.className = "p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center gap-2.5";
+        row.innerHTML = `
+          <div class="flex-1">
+            <input type="text" class="act-title w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" data-idx="${index}" value="${escapeHtml(op.title)}" placeholder="Intitulé du point de contrôle" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select class="act-period rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" data-idx="${index}">
+              <option value="Novembre / Décembre" ${op.period === "Novembre / Décembre" ? "selected" : ""}>Novembre / Décembre</option>
+              <option value="Janvier" ${op.period === "Janvier" ? "selected" : ""}>Janvier</option>
+            </select>
+            <select class="act-resp rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" data-idx="${index}">
+              <option value="Gestion" ${op.resp === "Gestion" ? "selected" : ""}>Gestion (Établissement)</option>
+              <option value="Agence comptable" ${op.resp === "Agence comptable" ? "selected" : ""}>Agence comptable</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+              <input type="checkbox" class="act-stock rounded text-blue-600" data-idx="${index}" ${op.stockRelated ? "checked" : ""} />
+              <span>Stocks</span>
+            </label>
+            <button type="button" class="act-delete px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer" data-idx="${index}" ${draftOperations.length <= 1 ? "disabled" : ""}>
+              Suppr.
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll(".act-title").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          draftOperations[e.target.dataset.idx].title = e.target.value;
+        });
+      });
+      container.querySelectorAll(".act-period").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          draftOperations[e.target.dataset.idx].period = e.target.value;
+        });
+      });
+      container.querySelectorAll(".act-resp").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          draftOperations[e.target.dataset.idx].resp = e.target.value;
+        });
+      });
+      container.querySelectorAll(".act-stock").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          draftOperations[e.target.dataset.idx].stockRelated = e.target.checked;
+        });
+      });
+      container.querySelectorAll(".act-delete").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          if (draftOperations.length > 1) {
+            draftOperations.splice(idx, 1);
+            renderActionsConfigList();
+          }
+        });
+      });
+    }
+
+    document.getElementById("btn-open-actions").addEventListener("click", openActionsModal);
+    document.getElementById("btn-close-actions").addEventListener("click", closeActionsModal);
+    document.getElementById("btn-cancel-actions").addEventListener("click", closeActionsModal);
+
+    document.getElementById("btn-add-action").addEventListener("click", () => {
+      draftOperations.push({
+        id: "op_" + Date.now(),
+        period: "Novembre / Décembre",
+        resp: "Gestion",
+        title: "Nouveau point de contrôle",
+        stockRelated: false
+      });
+      renderActionsConfigList();
+    });
+
+    document.getElementById("btn-save-actions").addEventListener("click", async () => {
+      appState.operations = draftOperations.map((o) => ({
+        ...o,
+        title: o.title.trim() || "Point de contrôle sans intitulé"
+      }));
+
+      applyStockBusinessLogic();
+      closeActionsModal();
+      renderAll();
+      await saveStateToCloud();
+      showToast("Points de contrôle enregistrés et publiés");
+    });
+
+    // =========================================================================
+    // 8. PANNEAU DE CALIBRATION / CONFIGURATION DES ÉTABLISSEMENTS
+    // =========================================================================
+    function openConfigModal() {
+      if (!isAdminMode) return;
+      draftEstablishments = JSON.parse(JSON.stringify(appState.establishments));
+      renderConfigList();
+      const modal = document.getElementById("modal-config");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfigModal() {
+      const modal = document.getElementById("modal-config");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderConfigList() {
+      const container = document.getElementById("config-etab-list");
+      container.innerHTML = "";
+
+      draftEstablishments.forEach((etab, index) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3";
+
+        let stocksHtml = "";
+        STOCK_TYPES.forEach((st) => {
+          const checked = etab.stocks.includes(st) ? "checked" : "";
+          stocksHtml += `
+            <label class="inline-flex items-center gap-1.5 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
+              <input type="checkbox" class="cfg-stock rounded text-blue-600" data-idx="${index}" value="${st}" ${checked} />
+              <span>${st}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex-1">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nom de l'établissement</label>
+              <input type="text" class="cfg-name w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" data-idx="${index}" value="${escapeHtml(etab.name)}" />
+            </div>
+            <div class="w-full sm:w-40">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Typologie</label>
+              <select class="cfg-type w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" data-idx="${index}">
+                <option value="Collège" ${etab.type === "Collège" ? "selected" : ""}>Collège</option>
+                <option value="Lycée" ${etab.type === "Lycée" ? "selected" : ""}>Lycée</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="button" class="cfg-delete px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition cursor-pointer" data-idx="${index}" ${draftEstablishments.length <= 1 ? "disabled" : ""}>
+                Supprimer
+              </button>
+            </div>
+          </div>
+          <div>
+            <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">Variété des stocks présents :</span>
+            <div class="flex flex-wrap gap-2">${stocksHtml}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll(".cfg-name").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          draftEstablishments[e.target.dataset.idx].name = e.target.value;
+        });
+      });
+
+      container.querySelectorAll(".cfg-type").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          draftEstablishments[e.target.dataset.idx].type = e.target.value;
+        });
+      });
+
+      container.querySelectorAll(".cfg-stock").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const idx = e.target.dataset.idx;
+          const val = e.target.value;
+          const isChecked = e.target.checked;
+          let stocks = draftEstablishments[idx].stocks;
+
+          if (val === "Pas de stocks" && isChecked) {
+            stocks = ["Pas de stocks"];
+          } else if (val !== "Pas de stocks" && isChecked) {
+            stocks = stocks.filter((s) => s !== "Pas de stocks");
+            if (!stocks.includes(val)) stocks.push(val);
+          } else {
+            stocks = stocks.filter((s) => s !== val);
+            if (stocks.length === 0) stocks = ["Pas de stocks"];
+          }
+          draftEstablishments[idx].stocks = stocks;
+          renderConfigList();
+        });
+      });
+
+      container.querySelectorAll(".cfg-delete").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          if (draftEstablishments.length > 1) {
+            draftEstablishments.splice(idx, 1);
+            renderConfigList();
+          }
+        });
+      });
+    }
+
+    document.getElementById("btn-open-config").addEventListener("click", openConfigModal);
+    document.getElementById("btn-close-config").addEventListener("click", closeConfigModal);
+    document.getElementById("btn-cancel-config").addEventListener("click", closeConfigModal);
+
+    document.getElementById("btn-add-etab").addEventListener("click", () => {
+      const newId = "etab_" + Date.now();
+      draftEstablishments.push({
+        id: newId,
+        name: `Nouvel Établissement ${draftEstablishments.length + 1}`,
+        type: "Collège",
+        stocks: ["Denrées"],
+        lastUpdated: new Date().toISOString()
+      });
+      renderConfigList();
+    });
+
+    document.getElementById("btn-save-config").addEventListener("click", async () => {
+      const nowIso = new Date().toISOString();
+      appState.establishments = draftEstablishments.map((e) => ({
+        ...e,
+        name: e.name.trim() || "Établissement sans nom",
+        lastUpdated: nowIso
+      }));
+      applyStockBusinessLogic();
+      closeConfigModal();
+      renderAll();
+      await saveStateToCloud();
+      showToast("Établissements enregistrés et publiés");
+    });
+
+    // =========================================================================
+    // 9. EXPORT CSV (COMPATIBLE EXCEL FRANÇAIS)
+    // =========================================================================
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const sep = ";";
+      const headers = ["Période", "Responsable", "Opération"];
+      appState.establishments.forEach((e) => {
+        headers.push(`${e.name} (${e.type})`);
+      });
+
+      const rows = [headers.map(csvEscape).join(sep)];
+
+      appState.operations.forEach((op) => {
+        const row = [op.period, op.resp, op.title];
+        appState.establishments.forEach((e) => {
+          const cell = getCell(op.id, e.id);
+          let val = cell.status;
+          if (cell.date) val += ` (${cell.date})`;
+          if (cell.comment) val += ` - ${cell.comment}`;
+          row.push(val);
+        });
+        rows.push(row.map(csvEscape).join(sep));
+      });
+
+      const csvContent = "﻿" + rows.join("
+");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Suivi_Cloture_Comptable_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Export CSV téléchargé");
+    });
+
+    function csvEscape(str) {
+      const s = String(str ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    // =========================================================================
+    // 10. UTILITAIRES & ÉCOUTEURS DE FILTRES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      toastMsg.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${isError ? "bg-rose-600 text-white" : "bg-slate-900 text-white"}`;
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3000);
+    }
+
+    ["filter-period", "filter-resp", "filter-etab"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", renderMatrix);
+    });
+    document.getElementById("filter-search").addEventListener("input", renderMatrix);
+
+    // Démarrage : chargement automatique depuis le serveur
+    window.addEventListener("DOMContentLoaded", () => {
+      applyStockBusinessLogic();
+      renderAll();
+      loadStateFromCloud(false);
+    });
+  </script>
+</body>
+</html>
